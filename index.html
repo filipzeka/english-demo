@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>English Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { margin: 0; display: flex; align-items: center; justify-content: center; background: #f5f5f5; height: 100vh; }
+    video {
+      height: 70vh;       /* fills screen vertically */
+      width: auto;        /* keeps vertical ratio */
+      border-radius: 12px;
+      background: black;
+      transition: opacity 0.2s ease;
+    }
+    .choices {
+      margin-top: 10px;
+      display: none;
+      justify-content: center;
+    }
+    
+    button {
+      padding: 4vw 6vw;        /* scales with screen */
+      margin: 2vw;
+     font-size: 4vw;          /* text scales too */
+     font-weight: bold;
+     border-radius: 12px;
+     border: none;
+     cursor: pointer;
+
+     background: linear-gradient(135deg, #4facfe, #00f2fe);
+      color: white;
+
+     transition: all 0.2s ease;
+    }
+
+/* hover effect */
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    } 
+
+/* click effect */
+    button:active {
+      transform: scale(0.95);
+    }
+
+/* different colors for answers */
+    button:nth-child(1),
+    button:nth-child(2) {
+      background: linear-gradient(135deg, #ff6a6a, #ff3d3d);
+    }
+
+    button:nth-child(3) {
+      background: linear-gradient(135deg, #43e97b, #38f9d7);
+    } 
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    @media (max-width: 600px) {
+      button {
+        width: 80%;           /* big tap targets */
+        font-size: 18px;
+        padding: 16px;
+        video {
+          height: 60vh;
+        }
+      }
+
+      .choices {
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+    <video id="video" src="intro.mp4" autoplay controls></video>
+
+    <div class="choices" id="choices">
+      <button onclick="choose('wrong')">I name is Tom</button>
+      <button onclick="choose('wrong')">My name Tom</button>
+      <button onclick="choose('correct')">My name is Tom</button>
+    </div>
+  </div>
+
+<audio id="correctSound" src="correct.mp3"></audio>
+<audio id="wrongSound" src="wrong.mp3"></audio>
+
+<script>
+const video = document.getElementById("video");
+const choices = document.getElementById("choices");
+
+const correctSound = document.getElementById("correctSound");
+const wrongSound = document.getElementById("wrongSound");
+
+let state = "intro"; 
+// possible: intro → wrong → correct → finished
+
+// 🔥 ONE single event handler (very important)
+video.addEventListener("ended", () => {
+
+  if (state === "intro") {
+    choices.style.display = "flex";
+  }
+
+  else if (state === "wrong") {
+    choices.style.display = "flex";
+    state = "intro"; // go back to answering
+  }
+
+  else if (state === "correct") {
+    state = "finished";
+    // do nothing → stops looping 👍
+  }
+
+});
+
+function choose(type) {
+  choices.style.display = "none";
+
+  if (type === "wrong") {
+    wrongSound.currentTime = 0;
+    wrongSound.play();
+
+    state = "wrong";
+
+    video.style.opacity = 0;
+
+    setTimeout(() => {
+      video.src = "wrong.mp4";
+      video.play();
+      video.style.opacity = 1;
+    }, 300);
+
+  } else {
+    correctSound.currentTime = 0;
+    correctSound.play();
+
+    state = "correct";
+
+    video.style.opacity = 0;
+
+    setTimeout(() => {
+      video.src = "correct.mp4";
+      video.play();
+      video.style.opacity = 1;
+    }, 300);
+  }
+}
+</script>
+
+</body>
+</html>
